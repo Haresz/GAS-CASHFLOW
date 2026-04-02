@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --color-background: #F0F4F8;
+  --color-primary: #5C8D7D;
+  --color-primary-hover: #4a7a6b;
+  --color-card: #FFFFFF;
+  --color-text-primary: #2D3748;
+  --color-text-secondary: #718096;
+  --color-border: #E2E8F0;
+  --color-success: #48BB78;
+  --color-success-bg: #F0FFF4;
+  --color-danger: #E53E3E;
+  --color-danger-bg: #FFF5F5;
+  --color-info: #4299E1;
+  --color-info-bg: #EBF8FF;
+}
+
+.dark {
+  --color-background: #1A202C;
+  --color-primary: #68B2A0;
+  --color-primary-hover: #5a9a88;
+  --color-card: #2D3748;
+  --color-text-primary: #EDF2F7;
+  --color-text-secondary: #A0AEC0;
+  --color-border: #4A5568;
+  --color-success: #68D391;
+  --color-success-bg: rgba(72, 187, 120, 0.15);
+  --color-danger: #FC8181;
+  --color-danger-bg: rgba(229, 62, 62, 0.15);
+  --color-info: #63B3ED;
+  --color-info-bg: rgba(66, 153, 225, 0.15);
+}
+
+@theme {
+  --font-sans: system-ui, 'Segoe UI', Roboto, sans-serif;
+  --color-background: var(--color-background);
+  --color-primary: var(--color-primary);
+  --color-primary-hover: var(--color-primary-hover);
+  --color-card: var(--color-card);
+  --color-text-primary: var(--color-text-primary);
+  --color-text-secondary: var(--color-text-secondary);
+  --color-border: var(--color-border);
+  --color-success: var(--color-success);
+  --color-success-bg: var(--color-success-bg);
+  --color-danger: var(--color-danger);
+  --color-danger-bg: var(--color-danger-bg);
+  --color-info: var(--color-info);
+  --color-info-bg: var(--color-info-bg);
+}
