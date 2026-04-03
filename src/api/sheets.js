@@ -36,11 +36,61 @@ export async function addTransaction(data) {
     headers: {
       'Content-Type': 'text/plain',
     },
-    body: JSON.stringify(data),
+    body: JSON.stringify({
+      action: 'create',
+      tanggal: data.tanggal,
+      jenis: data.jenis,
+      kategori: data.kategori,
+      nominal: data.nominal,
+      keterangan: data.keterangan,
+    }),
   })
 
   if (!response.ok) {
     throw new Error('Failed to add transaction')
+  }
+
+  return response.json()
+}
+
+export async function editTransaction(id, data) {
+  const response = await fetch(BASE_URL, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'text/plain',
+    },
+    body: JSON.stringify({
+      action: 'edit',
+      id,
+      tanggal: data.tanggal,
+      jenis: data.jenis,
+      kategori: data.kategori,
+      nominal: data.nominal,
+      keterangan: data.keterangan,
+    }),
+  })
+
+  if (!response.ok) {
+    throw new Error('Failed to update transaction')
+  }
+
+  return response.json()
+}
+
+export async function deleteTransaction(id) {
+  const response = await fetch(BASE_URL, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'text/plain',
+    },
+    body: JSON.stringify({
+      action: 'delete',
+      id,
+    }),
+  })
+
+  if (!response.ok) {
+    throw new Error('Failed to delete transaction')
   }
 
   return response.json()

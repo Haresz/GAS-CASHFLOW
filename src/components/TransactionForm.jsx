@@ -1,15 +1,38 @@
 import { useState } from 'react'
 import { formatDateForInput, formatDateForAPI } from '../utils/format'
 
-export default function TransactionForm({ onSubmit, loading }) {
-  const [form, setForm] = useState({
+function getInitialForm(initialData, isEditMode) {
+  if (initialData && isEditMode) {
+    const [day, month, year] = initialData.Tanggal.split('/')
+    return {
+      tanggal: `${year}-${month}-${day}`,
+      jenis: initialData.Jenis,
+      kategori: initialData.Kategori,
+      nominal: String(initialData.Nominal),
+      keterangan: initialData.Keterangan || '',
+    }
+  }
+  
+  return {
     tanggal: formatDateForInput(new Date()),
     jenis: 'Pengeluaran',
     kategori: '',
     nominal: '',
     keterangan: '',
-  })
+  }
+}
+
+export default function TransactionForm({ onSubmit, loading, initialData, isEditMode }) {
+  const [form, setForm] = useState(() => getInitialForm(initialData, isEditMode))
   const [errors, setErrors] = useState({})
+
+  const handleChange = (e) => {
+    const { name, value } = e.target
+    setForm(prev => ({ ...prev, [name]: value }))
+    if (errors[name]) {
+      setErrors(prev => ({ ...prev, [name]: undefined }))
+    }
+  }
 
   const validate = () => {
     const newErrors = {}
@@ -18,14 +41,6 @@ export default function TransactionForm({ onSubmit, loading }) {
     if (!form.nominal || Number(form.nominal) <= 0) newErrors.nominal = 'Nominal harus lebih dari 0'
     setErrors(newErrors)
     return Object.keys(newErrors).length === 0
-  }
-
-  const handleChange = (e) => {
-    const { name, value } = e.target
-    setForm(prev => ({ ...prev, [name]: value }))
-    if (errors[name]) {
-      setErrors(prev => ({ ...prev, [name]: undefined }))
-    }
   }
 
   const handleSubmit = async (e) => {
@@ -40,13 +55,7 @@ export default function TransactionForm({ onSubmit, loading }) {
       keterangan: form.keterangan.trim(),
     })
 
-    setForm({
-      tanggal: formatDateForInput(new Date()),
-      jenis: 'Pengeluaran',
-      kategori: '',
-      nominal: '',
-      keterangan: '',
-    })
+    setForm(getInitialForm(null, false))
   }
 
   return (
@@ -138,7 +147,7 @@ export default function TransactionForm({ onSubmit, loading }) {
         disabled={loading}
         className="mt-6 w-full px-6 py-2.5 bg-primary hover:bg-primary-hover disabled:opacity-50 text-white font-medium rounded-lg transition-colors"
       >
-        {loading ? 'Menyimpan...' : 'Simpan Transaksi'}
+        {loading ? 'Menyimpan...' : isEditMode ? 'Simpan Perubahan' : 'Simpan Transaksi'}
       </button>
     </form>
   )

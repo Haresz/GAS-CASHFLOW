@@ -1,7 +1,15 @@
-import { Inbox, ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react'
+import { Inbox, ArrowUpDown, ArrowUp, ArrowDown, Edit2, Trash2 } from 'lucide-react'
 import { formatIDR, formatDateForDisplay } from '../utils/format'
 
-export default function TransactionList({ transactions, loading, sortBy, sortOrder, onSort }) {
+export default function TransactionList({ 
+  transactions, 
+  loading, 
+  sortBy, 
+  sortOrder, 
+  onSort,
+  onEdit,
+  onDelete 
+}) {
   if (loading) {
     return (
       <div className="flex justify-center items-center py-12">
@@ -34,6 +42,7 @@ export default function TransactionList({ transactions, loading, sortBy, sortOrd
     { key: 'Kategori', label: 'Kategori' },
     { key: 'Nominal', label: 'Nominal', align: 'right' },
     { key: 'Keterangan', label: 'Keterangan' },
+    { key: 'actions', label: 'Aksi', align: 'center', sortable: false },
   ]
 
   return (
@@ -44,25 +53,29 @@ export default function TransactionList({ transactions, loading, sortBy, sortOrd
             {columns.map((col) => (
               <th
                 key={col.key}
-                onClick={() => onSort(col.key)}
-                className={`py-3 px-4 text-sm font-medium text-text-secondary cursor-pointer hover:text-text-primary transition-colors ${
-                  col.align === 'right' ? 'text-right' : 'text-left'
+                onClick={col.sortable !== false ? () => onSort(col.key) : undefined}
+                className={`py-3 px-4 text-sm font-medium text-text-secondary ${
+                  col.sortable !== false ? 'cursor-pointer hover:text-text-primary' : ''
+                } transition-colors ${
+                  col.align === 'right' ? 'text-right' : 
+                  col.align === 'center' ? 'text-center' : 'text-left'
                 }`}
               >
                 <div className={`flex items-center gap-2 ${
-                  col.align === 'right' ? 'justify-end' : 'justify-start'
+                  col.align === 'right' ? 'justify-end' : 
+                  col.align === 'center' ? 'justify-center' : 'justify-start'
                 }`}>
                   <span>{col.label}</span>
-                  <SortIcon columnKey={col.key} />
+                  {col.sortable !== false && <SortIcon columnKey={col.key} />}
                 </div>
               </th>
             ))}
           </tr>
         </thead>
         <tbody>
-          {transactions.map((transaction, index) => (
+          {transactions.map((transaction) => (
             <tr
-              key={index}
+              key={transaction.id}
               className="border-b border-border/50 hover:bg-background/50 transition-colors"
             >
               <td className="py-3 px-4 text-sm text-text-primary">
@@ -84,6 +97,24 @@ export default function TransactionList({ transactions, loading, sortBy, sortOrd
                 {transaction.Jenis === 'Pemasukan' ? '+' : '-'}{formatIDR(Number(transaction.Nominal))}
               </td>
               <td className="py-3 px-4 text-sm text-text-secondary">{transaction.Keterangan || '-'}</td>
+              <td className="py-3 px-4 text-center">
+                <div className="flex items-center gap-2 justify-center">
+                  <button
+                    onClick={() => onEdit(transaction)}
+                    className="p-1.5 text-text-secondary hover:text-primary hover:bg-primary/10 rounded transition-colors"
+                    title="Edit transaksi"
+                  >
+                    <Edit2 className="w-4 h-4" />
+                  </button>
+                  <button
+                    onClick={() => onDelete(transaction)}
+                    className="p-1.5 text-text-secondary hover:text-danger hover:bg-danger/10 rounded transition-colors"
+                    title="Hapus transaksi"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              </td>
             </tr>
           ))}
         </tbody>

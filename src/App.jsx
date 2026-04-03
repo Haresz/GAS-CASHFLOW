@@ -1,11 +1,12 @@
 import { useState, useEffect, useCallback } from 'react'
-import { getTransactions, addTransaction } from './api/sheets'
+import { getTransactions, addTransaction, editTransaction, deleteTransaction } from './api/sheets'
 import Summary from './components/Summary'
 import TransactionForm from './components/TransactionForm'
 import TransactionList from './components/TransactionList'
 import TransactionFilters from './components/TransactionFilters'
 import ThemeToggle from './components/ThemeToggle'
 import Modal from './components/Modal'
+import ConfirmDialog from './components/ConfirmDialog'
 
 function App() {
   const [transactions, setTransactions] = useState([])
@@ -13,6 +14,10 @@ function App() {
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState(null)
   const [isModalOpen, setIsModalOpen] = useState(false)
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false)
+  const [editTransactionData, setEditTransactionData] = useState(null)
+  const [deleteTransactionData, setDeleteTransactionData] = useState(null)
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false)
 
   const [searchTerm, setSearchTerm] = useState('')
   const [dateFrom, setDateFrom] = useState('')
@@ -29,7 +34,7 @@ function App() {
     try {
       setError(null)
       setLoading(true)
-      
+
       const result = await getTransactions({
         search: searchTerm,
         sortBy,
@@ -39,7 +44,7 @@ function App() {
         page: currentPage,
         limit: itemsPerPage
       })
-      
+
       setTransactions(result.data)
       setTotalPages(result.pagination.totalPages)
       setTotalItems(result.pagination.totalItems)
@@ -55,12 +60,50 @@ function App() {
     fetchTransactions()
   }, [fetchTransactions])
 
-  const handleSubmit = async (data) => {
+  const handleAddSubmit = async (data) => {
     setSubmitting(true)
     try {
       await addTransaction(data)
       await fetchTransactions()
       setIsModalOpen(false)
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const handleEdit = (transaction) => {
+    setEditTransactionData(transaction)
+    setIsEditModalOpen(true)
+  }
+
+  const handleEditSubmit = async (data) => {
+    setSubmitting(true)
+    try {
+      await editTransaction(editTransactionData.ID, data)
+      await fetchTransactions()
+      setIsEditModalOpen(false)
+      setEditTransactionData(null)
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const handleDelete = (transaction) => {
+    setDeleteTransactionData(transaction)
+    setIsDeleteDialogOpen(true)
+  }
+
+  const handleDeleteConfirm = async () => {
+    setSubmitting(true)
+    try {
+      await deleteTransaction(deleteTransactionData.ID)
+      await fetchTransactions()
+      setIsDeleteDialogOpen(false)
+      setDeleteTransactionData(null)
     } catch (err) {
       setError(err.message)
     } finally {
@@ -75,17 +118,17 @@ function App() {
   const handlePresetChange = (preset) => {
     setActivePreset(preset)
     setCurrentPage(1)
-    
+
     const today = new Date()
     today.setHours(0, 0, 0, 0)
-    
+
     const formatDate = (date) => {
       const year = date.getFullYear()
       const month = String(date.getMonth() + 1).padStart(2, '0')
       const day = String(date.getDate()).padStart(2, '0')
       return `${year}-${month}-${day}`
     }
-    
+
     switch (preset) {
       case 'last7days': {
         const from = new Date(today)
@@ -164,7 +207,7 @@ function App() {
   const getPageNumbers = () => {
     const pages = []
     const maxVisible = 5
-    
+
     if (totalPages <= maxVisible) {
       for (let i = 1; i <= totalPages; i++) {
         pages.push(i)
@@ -186,7 +229,7 @@ function App() {
         pages.push(totalPages)
       }
     }
-    
+
     return pages
   }
 
@@ -238,7 +281,7 @@ function App() {
           <div className="px-6 py-4 border-b border-border">
             <h2 className="text-lg font-semibold text-text-primary">Riwayat Transaksi</h2>
           </div>
-          
+
           <div className="px-6 py-4 border-b border-border">
             <TransactionFilters
               searchTerm={searchTerm}
@@ -255,14 +298,16 @@ function App() {
             />
           </div>
 
-          <TransactionList 
-            transactions={transactions} 
+          <TransactionList
+            transactions={transactions}
             loading={loading}
             sortBy={sortBy}
             sortOrder={sortOrder}
             onSort={handleSort}
+            onEdit={handleEdit}
+            onDelete={handleDelete}
           />
-          
+
           {totalPages > 1 && (
             <div className="px-6 py-4 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-4">
               <div className="text-sm text-text-secondary">
@@ -276,11 +321,10 @@ function App() {
                     <button
                       key={page}
                       onClick={() => handlePageChange(page)}
-                      className={`px-3 py-1 rounded border transition-colors ${
-                        currentPage === page
-                          ? 'bg-primary text-white border-primary'
-                          : 'bg-card border-border text-text-primary hover:border-primary'
-                      }`}
+                      className={`px-3 py-1 rounded border transition-colors ${currentPage === page
+                        ? 'bg-primary text-white border-primary'
+                        : 'bg-card border-border text-text-primary hover:border-primary'
+                        }`}
                     >
                       {page}
                     </button>
@@ -297,8 +341,30 @@ function App() {
         onClose={() => setIsModalOpen(false)}
         title="Tambah Transaksi"
       >
-        <TransactionForm onSubmit={handleSubmit} loading={submitting} />
+        <TransactionForm onSubmit={handleAddSubmit} loading={submitting} />
       </Modal>
+
+      <Modal
+        isOpen={isEditModalOpen}
+        onClose={() => { setIsEditModalOpen(false); setEditTransactionData(null); }}
+        title="Edit Transaksi"
+      >
+        <TransactionForm
+          onSubmit={handleEditSubmit}
+          loading={submitting}
+          initialData={editTransactionData}
+          isEditMode={true}
+        />
+      </Modal>
+
+      <ConfirmDialog
+        isOpen={isDeleteDialogOpen}
+        onClose={() => { setIsDeleteDialogOpen(false); setDeleteTransactionData(null); }}
+        onConfirm={handleDeleteConfirm}
+        loading={submitting}
+        title="Hapus Transaksi"
+        message={`Apakah Anda yakin ingin menghapus transaksi ini? Kategori: ${deleteTransactionData?.Kategori}, Nominal: ${deleteTransactionData?.Nominal}`}
+      />
     </div>
   )
 }
