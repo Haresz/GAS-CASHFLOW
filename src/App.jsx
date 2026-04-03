@@ -3,6 +3,7 @@ import { getTransactions, addTransaction } from './api/sheets'
 import Summary from './components/Summary'
 import TransactionForm from './components/TransactionForm'
 import TransactionList from './components/TransactionList'
+import TransactionFilters from './components/TransactionFilters'
 import ThemeToggle from './components/ThemeToggle'
 import Modal from './components/Modal'
 
@@ -13,17 +14,42 @@ function App() {
   const [error, setError] = useState(null)
   const [isModalOpen, setIsModalOpen] = useState(false)
 
+  const [searchTerm, setSearchTerm] = useState('')
+  const [dateFrom, setDateFrom] = useState('')
+  const [dateTo, setDateTo] = useState('')
+  const [activePreset, setActivePreset] = useState('all')
+  const [sortBy, setSortBy] = useState('Tanggal')
+  const [sortOrder, setSortOrder] = useState('desc')
+  const [currentPage, setCurrentPage] = useState(1)
+  const [itemsPerPage, setItemsPerPage] = useState(50)
+  const [totalPages, setTotalPages] = useState(1)
+  const [totalItems, setTotalItems] = useState(0)
+
   const fetchTransactions = useCallback(async () => {
     try {
       setError(null)
-      const data = await getTransactions()
-      setTransactions(data)
+      setLoading(true)
+      
+      const result = await getTransactions({
+        search: searchTerm,
+        sortBy,
+        sortOrder,
+        dateFrom,
+        dateTo,
+        page: currentPage,
+        limit: itemsPerPage
+      })
+      
+      setTransactions(result.data)
+      setTotalPages(result.pagination.totalPages)
+      setTotalItems(result.pagination.totalItems)
+      setCurrentPage(result.pagination.currentPage)
     } catch (err) {
       setError(err.message)
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [searchTerm, sortBy, sortOrder, dateFrom, dateTo, currentPage, itemsPerPage])
 
   useEffect(() => {
     fetchTransactions()
@@ -43,8 +69,125 @@ function App() {
   }
 
   const handleRefresh = () => {
-    setLoading(true)
     fetchTransactions()
+  }
+
+  const handlePresetChange = (preset) => {
+    setActivePreset(preset)
+    setCurrentPage(1)
+    
+    const today = new Date()
+    today.setHours(0, 0, 0, 0)
+    
+    const formatDate = (date) => {
+      const year = date.getFullYear()
+      const month = String(date.getMonth() + 1).padStart(2, '0')
+      const day = String(date.getDate()).padStart(2, '0')
+      return `${year}-${month}-${day}`
+    }
+    
+    switch (preset) {
+      case 'last7days': {
+        const from = new Date(today)
+        from.setDate(from.getDate() - 7)
+        setDateFrom(formatDate(from))
+        setDateTo(formatDate(today))
+        break
+      }
+      case 'last30days': {
+        const from = new Date(today)
+        from.setDate(from.getDate() - 30)
+        setDateFrom(formatDate(from))
+        setDateTo(formatDate(today))
+        break
+      }
+      case 'thisMonth': {
+        const from = new Date(today.getFullYear(), today.getMonth(), 1)
+        const to = new Date(today.getFullYear(), today.getMonth() + 1, 0)
+        setDateFrom(formatDate(from))
+        setDateTo(formatDate(to))
+        break
+      }
+      case 'lastMonth': {
+        const from = new Date(today.getFullYear(), today.getMonth() - 1, 1)
+        const to = new Date(today.getFullYear(), today.getMonth(), 0)
+        setDateFrom(formatDate(from))
+        setDateTo(formatDate(to))
+        break
+      }
+      case 'all':
+      default:
+        setDateFrom('')
+        setDateTo('')
+    }
+  }
+
+  const handleDateFromChange = (date) => {
+    setDateFrom(date)
+    setActivePreset('all')
+    setCurrentPage(1)
+  }
+
+  const handleDateToChange = (date) => {
+    setDateTo(date)
+    setActivePreset('all')
+    setCurrentPage(1)
+  }
+
+  const handleClearFilters = () => {
+    setSearchTerm('')
+    setDateFrom('')
+    setDateTo('')
+    setActivePreset('all')
+    setCurrentPage(1)
+  }
+
+  const handleSort = (key) => {
+    if (sortBy === key) {
+      setSortOrder(prev => prev === 'asc' ? 'desc' : 'asc')
+    } else {
+      setSortBy(key)
+      setSortOrder('asc')
+    }
+    setCurrentPage(1)
+  }
+
+  const handleItemsPerPageChange = (limit) => {
+    setItemsPerPage(limit)
+    setCurrentPage(1)
+  }
+
+  const handlePageChange = (page) => {
+    setCurrentPage(page)
+  }
+
+  const getPageNumbers = () => {
+    const pages = []
+    const maxVisible = 5
+    
+    if (totalPages <= maxVisible) {
+      for (let i = 1; i <= totalPages; i++) {
+        pages.push(i)
+      }
+    } else {
+      if (currentPage <= 3) {
+        for (let i = 1; i <= 4; i++) pages.push(i)
+        pages.push('...')
+        pages.push(totalPages)
+      } else if (currentPage >= totalPages - 2) {
+        pages.push(1)
+        pages.push('...')
+        for (let i = totalPages - 3; i <= totalPages; i++) pages.push(i)
+      } else {
+        pages.push(1)
+        pages.push('...')
+        for (let i = currentPage - 1; i <= currentPage + 1; i++) pages.push(i)
+        pages.push('...')
+        pages.push(totalPages)
+      }
+    }
+    
+    return pages
   }
 
   return (
@@ -95,7 +238,57 @@ function App() {
           <div className="px-6 py-4 border-b border-border">
             <h2 className="text-lg font-semibold text-text-primary">Riwayat Transaksi</h2>
           </div>
-          <TransactionList transactions={transactions} loading={loading} />
+          
+          <div className="px-6 py-4 border-b border-border">
+            <TransactionFilters
+              searchTerm={searchTerm}
+              onSearchChange={(val) => { setSearchTerm(val); setCurrentPage(1); }}
+              dateFrom={dateFrom}
+              onDateFromChange={handleDateFromChange}
+              dateTo={dateTo}
+              onDateToChange={handleDateToChange}
+              activePreset={activePreset}
+              onPresetChange={handlePresetChange}
+              onClearFilters={handleClearFilters}
+              itemsPerPage={itemsPerPage}
+              onItemsPerPageChange={handleItemsPerPageChange}
+            />
+          </div>
+
+          <TransactionList 
+            transactions={transactions} 
+            loading={loading}
+            sortBy={sortBy}
+            sortOrder={sortOrder}
+            onSort={handleSort}
+          />
+          
+          {totalPages > 1 && (
+            <div className="px-6 py-4 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div className="text-sm text-text-secondary">
+                Menampilkan {transactions.length} dari {totalItems} transaksi
+              </div>
+              <div className="flex items-center gap-2">
+                {getPageNumbers().map((page, index) => (
+                  page === '...' ? (
+                    <span key={`ellipsis-${index}`} className="px-2 text-text-secondary">...</span>
+                  ) : (
+                    <button
+                      key={page}
+                      onClick={() => handlePageChange(page)}
+                      className={`px-3 py-1 rounded border transition-colors ${
+                        currentPage === page
+                          ? 'bg-primary text-white border-primary'
+                          : 'bg-card border-border text-text-primary hover:border-primary'
+                      }`}
+                    >
+                      {page}
+                    </button>
+                  )
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </div>
 

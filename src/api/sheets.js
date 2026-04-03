@@ -1,10 +1,32 @@
 const BASE_URL = 'https://script.google.com/macros/s/AKfycbw0areJKKSxiOuULKo7lBhHSGd9p_yeyzPXZxzQy3V9blpkd77JK3hLwVsm2laJ3IFz/exec'
 
-export async function getTransactions() {
-  const response = await fetch(BASE_URL)
+export async function getTransactions(params = {}) {
+  const {
+    search = '',
+    sortBy = 'Tanggal',
+    sortOrder = 'desc',
+    dateFrom = '',
+    dateTo = '',
+    page = 1,
+    limit = 50
+  } = params
+
+  const queryParams = new URLSearchParams()
+  if (search) queryParams.append('search', search)
+  if (sortBy) queryParams.append('sortBy', sortBy)
+  if (sortOrder) queryParams.append('sortOrder', sortOrder)
+  if (dateFrom) queryParams.append('dateFrom', dateFrom)
+  if (dateTo) queryParams.append('dateTo', dateTo)
+  queryParams.append('page', page)
+  queryParams.append('limit', limit)
+
+  const url = `${BASE_URL}?${queryParams.toString()}`
+  
+  const response = await fetch(url)
   if (!response.ok) {
     throw new Error('Failed to fetch transactions')
   }
+  
   return response.json()
 }
 
