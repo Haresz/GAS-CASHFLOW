@@ -9,16 +9,17 @@ export async function getTransactions() {
 }
 
 export async function addTransaction(data) {
-  const formData = new FormData()
-  formData.append('tanggal', data.tanggal)
-  formData.append('jenis', data.jenis)
-  formData.append('kategori', data.kategori)
-  formData.append('nominal', data.nominal)
-  formData.append('keterangan', data.keterangan)
-
-  await fetch(BASE_URL, {
+  const response = await fetch(BASE_URL, {
     method: 'POST',
-    mode: 'no-cors',
-    body: formData,
+    headers: {
+      'Content-Type': 'text/plain',
+    },
+    body: JSON.stringify(data),
   })
+
+  if (!response.ok) {
+    throw new Error('Failed to add transaction')
+  }
+
+  return response.json()
 }
