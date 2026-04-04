@@ -62,12 +62,6 @@ Keuangan Pribadi (Personal Finance Tracker) is a comprehensive financial managem
   - Refresh button for manual data reload
   - Loading states and error handling
 
-## 📸 Preview
-
-> *Add your screenshots or GIF demo here to showcase the application's interface and functionality.*
-
-**Screenshots coming soon!**
-
 ## 🚀 Installation
 
 ### Prerequisites
