@@ -202,9 +202,9 @@ Contributions are what make the open-source community such an amazing place to l
 
 Feel free to reach out with questions, suggestions, or just to say hi!
 
-- **GitHub**: [@your-username](https://github.com/your-username)
-- **Email**: your.email@example.com
-- **Project Link**: [https://github.com/your-username/show-cashflow](https://github.com/your-username)
+- **GitHub**: [@your-username](https://github.com/Haresz)
+- **Email**: muhammadharisal259@gmail.com
+- **Project Link**: [https://github.com/Haresz/GAS-CASHFLOW](https://github.com/Haresz/GAS-CASHFLOW)
 
 ---
 
