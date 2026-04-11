@@ -23,7 +23,7 @@ function App() {
   const [dateFrom, setDateFrom] = useState('')
   const [dateTo, setDateTo] = useState('')
   const [activePreset, setActivePreset] = useState('all')
-  const [sortBy, setSortBy] = useState('Tanggal')
+  const [sortBy, setSortBy] = useState('tanggal')
   const [sortOrder, setSortOrder] = useState('desc')
   const [currentPage, setCurrentPage] = useState(1)
   const [itemsPerPage, setItemsPerPage] = useState(50)
@@ -45,10 +45,10 @@ function App() {
         limit: itemsPerPage
       })
 
-      setTransactions(result.data)
-      setTotalPages(result.pagination.totalPages)
-      setTotalItems(result.pagination.totalItems)
-      setCurrentPage(result.pagination.currentPage)
+      setTransactions(result.data.transactions)
+      setTotalPages(result.data.pagination.totalPages)
+      setTotalItems(result.data.pagination.total)
+      setCurrentPage(result.data.pagination.page)
     } catch (err) {
       setError(err.message)
     } finally {
@@ -81,7 +81,7 @@ function App() {
   const handleEditSubmit = async (data) => {
     setSubmitting(true)
     try {
-      await editTransaction(editTransactionData.ID, data)
+      await editTransaction(editTransactionData.id, data)
       await fetchTransactions()
       setIsEditModalOpen(false)
       setEditTransactionData(null)
@@ -100,7 +100,7 @@ function App() {
   const handleDeleteConfirm = async () => {
     setSubmitting(true)
     try {
-      await deleteTransaction(deleteTransactionData.ID)
+      await deleteTransaction(deleteTransactionData.id)
       await fetchTransactions()
       setIsDeleteDialogOpen(false)
       setDeleteTransactionData(null)
@@ -249,7 +249,7 @@ function App() {
               title="Refresh data"
             >
               <svg className={`w-5 h-5 text-text-secondary ${loading ? 'animate-spin' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.001 0 01-15.357-2m15.357 2H15" />
               </svg>
             </button>
             <ThemeToggle />
@@ -363,7 +363,7 @@ function App() {
         onConfirm={handleDeleteConfirm}
         loading={submitting}
         title="Hapus Transaksi"
-        message={`Apakah Anda yakin ingin menghapus transaksi ini? Kategori: ${deleteTransactionData?.Kategori}, Nominal: ${deleteTransactionData?.Nominal}`}
+        message={`Apakah Anda yakin ingin menghapus transaksi ini? Kategori: ${deleteTransactionData?.kategori}, Nominal: ${deleteTransactionData?.nominal}`}
       />
     </div>
   )

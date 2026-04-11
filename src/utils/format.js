@@ -14,19 +14,14 @@ export function formatDateForInput(date) {
   return `${year}-${month}-${day}`
 }
 
-export function formatDateForAPI(dateString) {
-  const [year, month, day] = dateString.split('-')
-  return `${day}/${month}/${year}`
-}
-
 export function formatDateForDisplay(dateString) {
   if (!dateString) return '-'
   
   try {
-    const parts = String(dateString).split('/')
+    const parts = String(dateString).split('-')
     if (parts.length !== 3) return dateString
     
-    const [day, month, year] = parts
+    const [year, month, day] = parts
     const date = new Date(year, month - 1, day)
     
     return new Intl.DateTimeFormat('id-ID', {

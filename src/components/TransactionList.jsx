@@ -37,11 +37,11 @@ export default function TransactionList({
   }
 
   const columns = [
-    { key: 'Tanggal', label: 'Tanggal' },
-    { key: 'Jenis', label: 'Jenis' },
-    { key: 'Kategori', label: 'Kategori' },
-    { key: 'Nominal', label: 'Nominal', align: 'right' },
-    { key: 'Keterangan', label: 'Keterangan' },
+    { key: 'tanggal', label: 'Tanggal' },
+    { key: 'jenis', label: 'Jenis' },
+    { key: 'kategori', label: 'Kategori' },
+    { key: 'nominal', label: 'Nominal', align: 'right' },
+    { key: 'keterangan', label: 'Keterangan' },
     { key: 'actions', label: 'Aksi', align: 'center', sortable: false },
   ]
 
@@ -79,24 +79,24 @@ export default function TransactionList({
               className="border-b border-border/50 hover:bg-background/50 transition-colors"
             >
               <td className="py-3 px-4 text-sm text-text-primary">
-                {formatDateForDisplay(transaction.Tanggal)}
+                {formatDateForDisplay(transaction.tanggal)}
               </td>
               <td className="py-3 px-4">
                 <span className={`inline-flex px-2 py-1 text-xs font-medium rounded-full ${
-                  transaction.Jenis === 'Pemasukan'
+                  transaction.jenis === 'Pemasukan'
                     ? 'bg-success-bg text-success'
                     : 'bg-danger-bg text-danger'
                 }`}>
-                  {transaction.Jenis}
+                  {transaction.jenis}
                 </span>
               </td>
-              <td className="py-3 px-4 text-sm text-text-primary">{transaction.Kategori}</td>
+              <td className="py-3 px-4 text-sm text-text-primary">{transaction.kategori}</td>
               <td className={`py-3 px-4 text-sm text-right font-medium ${
-                transaction.Jenis === 'Pemasukan' ? 'text-success' : 'text-danger'
+                transaction.jenis === 'Pemasukan' ? 'text-success' : 'text-danger'
               }`}>
-                {transaction.Jenis === 'Pemasukan' ? '+' : '-'}{formatIDR(Number(transaction.Nominal))}
+                {transaction.jenis === 'Pemasukan' ? '+' : '-'}{formatIDR(Number(transaction.nominal))}
               </td>
-              <td className="py-3 px-4 text-sm text-text-secondary">{transaction.Keterangan || '-'}</td>
+              <td className="py-3 px-4 text-sm text-text-secondary">{transaction.keterangan || '-'}</td>
               <td className="py-3 px-4 text-center">
                 <div className="flex items-center gap-2 justify-center">
                   <button

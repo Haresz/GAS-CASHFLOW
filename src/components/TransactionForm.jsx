@@ -1,15 +1,14 @@
 import { useState } from 'react'
-import { formatDateForInput, formatDateForAPI } from '../utils/format'
+import { formatDateForInput } from '../utils/format'
 
 function getInitialForm(initialData, isEditMode) {
   if (initialData && isEditMode) {
-    const [day, month, year] = initialData.Tanggal.split('/')
     return {
-      tanggal: `${year}-${month}-${day}`,
-      jenis: initialData.Jenis,
-      kategori: initialData.Kategori,
-      nominal: String(initialData.Nominal),
-      keterangan: initialData.Keterangan || '',
+      tanggal: initialData.tanggal,
+      jenis: initialData.jenis,
+      kategori: initialData.kategori,
+      nominal: String(initialData.nominal),
+      keterangan: initialData.keterangan || '',
     }
   }
   
@@ -48,7 +47,7 @@ export default function TransactionForm({ onSubmit, loading, initialData, isEdit
     if (!validate()) return
 
     await onSubmit({
-      tanggal: formatDateForAPI(form.tanggal),
+      tanggal: form.tanggal,
       jenis: form.jenis,
       kategori: form.kategori.trim(),
       nominal: Number(form.nominal),

@@ -1,9 +1,25 @@
-const BASE_URL = 'https://script.google.com/macros/s/AKfycbw0areJKKSxiOuULKo7lBhHSGd9p_yeyzPXZxzQy3V9blpkd77JK3hLwVsm2laJ3IFz/exec'
+const BASE_URL = 'https://begcashflow-5zh0380q.b4a.run'
+
+async function request(url, options = {}) {
+  const response = await fetch(url, {
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    ...options,
+  })
+
+  if (!response.ok) {
+    const body = await response.json().catch(() => null)
+    throw new Error(body?.error || `Request failed with status ${response.status}`)
+  }
+
+  return response.json()
+}
 
 export async function getTransactions(params = {}) {
   const {
     search = '',
-    sortBy = 'Tanggal',
+    sortBy = 'tanggal',
     sortOrder = 'desc',
     dateFrom = '',
     dateTo = '',
@@ -13,31 +29,20 @@ export async function getTransactions(params = {}) {
 
   const queryParams = new URLSearchParams()
   if (search) queryParams.append('search', search)
-  if (sortBy) queryParams.append('sortBy', sortBy)
-  if (sortOrder) queryParams.append('sortOrder', sortOrder)
-  if (dateFrom) queryParams.append('dateFrom', dateFrom)
-  if (dateTo) queryParams.append('dateTo', dateTo)
-  queryParams.append('page', page)
-  queryParams.append('limit', limit)
+  if (sortBy) queryParams.append('sortColumn', sortBy)
+  if (sortOrder) queryParams.append('sortOrder', sortOrder.toUpperCase())
+  if (dateFrom) queryParams.append('startDate', dateFrom)
+  if (dateTo) queryParams.append('endDate', dateTo)
+  if (page) queryParams.append('page', page)
+  if (limit) queryParams.append('limit', limit)
 
-  const url = `${BASE_URL}?${queryParams.toString()}`
-  
-  const response = await fetch(url)
-  if (!response.ok) {
-    throw new Error('Failed to fetch transactions')
-  }
-  
-  return response.json()
+  return request(`${BASE_URL}/transactions?${queryParams.toString()}`)
 }
 
 export async function addTransaction(data) {
-  const response = await fetch(BASE_URL, {
+  return request(`${BASE_URL}/transactions`, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'text/plain',
-    },
     body: JSON.stringify({
-      action: 'create',
       tanggal: data.tanggal,
       jenis: data.jenis,
       kategori: data.kategori,
@@ -45,23 +50,12 @@ export async function addTransaction(data) {
       keterangan: data.keterangan,
     }),
   })
-
-  if (!response.ok) {
-    throw new Error('Failed to add transaction')
-  }
-
-  return response.json()
 }
 
 export async function editTransaction(id, data) {
-  const response = await fetch(BASE_URL, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'text/plain',
-    },
+  return request(`${BASE_URL}/transactions/${id}`, {
+    method: 'PUT',
     body: JSON.stringify({
-      action: 'edit',
-      id,
       tanggal: data.tanggal,
       jenis: data.jenis,
       kategori: data.kategori,
@@ -69,29 +63,10 @@ export async function editTransaction(id, data) {
       keterangan: data.keterangan,
     }),
   })
-
-  if (!response.ok) {
-    throw new Error('Failed to update transaction')
-  }
-
-  return response.json()
 }
 
 export async function deleteTransaction(id) {
-  const response = await fetch(BASE_URL, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'text/plain',
-    },
-    body: JSON.stringify({
-      action: 'delete',
-      id,
-    }),
+  return request(`${BASE_URL}/transactions/${id}`, {
+    method: 'DELETE',
   })
-
-  if (!response.ok) {
-    throw new Error('Failed to delete transaction')
-  }
-
-  return response.json()
 }

@@ -1,12 +1,12 @@
 # 💰 Keuangan Pribadi - Personal Finance Tracker
 
-A modern, full-stack React application for tracking personal finances with a clean, intuitive interface. Built with React, Vite, and Tailwind CSS, this app helps you manage your income and expenses efficiently with real-time data synchronization using Google Sheets as the backend.
+A modern, full-stack React application for tracking personal finances with a clean, intuitive interface. Built with React, Vite, and Tailwind CSS, this app helps you manage your income and expenses efficiently with real-time data synchronization using a Go REST API backend.
 
 ## 📋 Description
 
 Keuangan Pribadi (Personal Finance Tracker) is a comprehensive financial management application designed to solve the common problem of tracking personal finances without complex software. Whether you're managing household expenses, tracking business transactions, or just want to keep an eye on your spending habits, this app provides everything you need in one place.
 
-**Key Problem Solved**: Many finance tracking tools are either too complex or require expensive subscriptions. This project offers a free, open-source alternative that leverages Google Sheets for data storage, making it accessible to everyone while maintaining data privacy and ease of use.
+**Key Problem Solved**: Many finance tracking tools are either too complex or require expensive subscriptions. This project offers a free, open-source alternative that leverages a Go REST API for data storage, making it accessible to everyone while maintaining data privacy and ease of use.
 
 ## 🛠️ Tech Stack
 
@@ -14,12 +14,13 @@ Keuangan Pribadi (Personal Finance Tracker) is a comprehensive financial managem
 ![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
+![Go](https://img.shields.io/badge/Go-00ADD8?style=for-the-badge&logo=go&logoColor=white)
 
 - **Frontend Framework**: React 19.2.4
 - **Build Tool**: Vite 8.0.1
 - **Styling**: Tailwind CSS 4.2.2 (with Dark Mode)
 - **Icons**: Lucide React 1.7.0
-- **Backend**: Google Sheets API (via Google Apps Script)
+- **Backend**: Go REST API (Gin framework, SQLite)
 - **Code Quality**: ESLint with React Hooks and Refresh plugins
 - **Language**: JavaScript (ES6+)
 
@@ -58,7 +59,7 @@ Keuangan Pribadi (Personal Finance Tracker) is a comprehensive financial managem
   - Proper number localization for Indonesian users
 
 - **🔄 Real-time Synchronization**
-  - Instant data updates via Google Sheets API
+  - Instant data updates via Go REST API
   - Refresh button for manual data reload
   - Loading states and error handling
 
@@ -99,22 +100,19 @@ Or using pnpm:
 pnpm install
 ```
 
-### Step 3: Configure Google Sheets API (Required)
+### Step 3: Configure API (Optional)
 
-To use the full functionality of this application, you need to set up a Google Sheets backend:
+The application comes pre-configured with a production API endpoint. If you want to use your own Go backend:
 
-1. Create a Google Sheet with the following columns:
-   - ID, Tanggal, Jenis, Kategori, Nominal, Keterangan
+1. Set up the Go REST API following the [go-cashflow-rest-api](https://github.com/Haresz/go-cashflow-rest-api) repository
 
-2. Create a Google Apps Script with the provided API endpoints
-
-3. Update the `BASE_URL` in `src/api/sheets.js` with your script deployment URL:
+2. Update the `BASE_URL` in `src/api/sheets.js` with your API URL:
 
 ```javascript
-const BASE_URL = 'https://script.google.com/macros/s/YOUR_SCRIPT_ID/exec'
+const BASE_URL = 'https://your-api-domain.com'
 ```
 
-> **Note**: The current repository includes a pre-configured API endpoint. If you want to use your own Google Sheets, follow the steps above to set up your own backend.
+> **Note**: The current repository includes a pre-configured API endpoint. If you want to use your own backend, follow the steps above.
 
 ### Step 4: Start the Development Server
 
@@ -161,7 +159,7 @@ show-cashflow/
 │   └── icons.svg
 ├── src/
 │   ├── api/                    # API integration layer
-│   │   └── sheets.js           # Google Sheets API calls
+│   │   └── sheets.js           # REST API calls
 │   ├── components/             # React components
 │   │   ├── ConfirmDialog.jsx   # Delete confirmation dialog
 │   │   ├── Modal.jsx           # Generic modal component
@@ -192,7 +190,7 @@ Contributions are what make the open-source community such an amazing place to l
 
 1. Fork the Project
 2. Create your Feature Branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your Changes (`git commit -m 'Add some AmazingFeature'`)
+3. Commit Your Changes (`git commit -m 'Add some AmazingFeature'`)
 4. Push to the Branch (`git push origin feature/AmazingFeature`)
 5. Open a Pull Request
 
@@ -210,7 +208,7 @@ Feel free to reach out with questions, suggestions, or just to say hi!
 
 - **GitHub**: [@your-username](https://github.com/your-username)
 - **Email**: your.email@example.com
-- **Project Link**: [https://github.com/your-username/show-cashflow](https://github.com/your-username)
+- **Project Link**: [https://github.com/your-username/show-cashflow](https://github.com/your-username/show-cashflow)
 
 ---
 

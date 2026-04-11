@@ -2,12 +2,12 @@ import { formatIDR } from '../utils/format'
 
 export default function Summary({ transactions }) {
   const totalPemasukan = transactions
-    .filter(t => t.Jenis === 'Pemasukan')
-    .reduce((sum, t) => sum + Number(t.Nominal), 0)
+    .filter(t => t.jenis === 'Pemasukan')
+    .reduce((sum, t) => sum + Number(t.nominal), 0)
 
   const totalPengeluaran = transactions
-    .filter(t => t.Jenis === 'Pengeluaran')
-    .reduce((sum, t) => sum + Number(t.Nominal), 0)
+    .filter(t => t.jenis === 'Pengeluaran')
+    .reduce((sum, t) => sum + Number(t.nominal), 0)
 
   const saldo = totalPemasukan - totalPengeluaran
 
