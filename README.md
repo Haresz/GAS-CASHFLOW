@@ -102,17 +102,21 @@ pnpm install
 
 ### Step 3: Configure API (Optional)
 
-The application comes pre-configured with a production API endpoint. If you want to use your own Go backend:
+The application comes pre-configured with a production API endpoint via `.env`. If you want to use your own Go backend:
 
 1. Set up the Go REST API following the [go-cashflow-rest-api](https://github.com/Haresz/go-cashflow-rest-api) repository
 
-2. Update the `BASE_URL` in `src/api/sheets.js` with your API URL:
-
-```javascript
-const BASE_URL = 'https://your-api-domain.com'
+2. Copy the example environment file:
+```bash
+cp .env.example .env
 ```
 
-> **Note**: The current repository includes a pre-configured API endpoint. If you want to use your own backend, follow the steps above.
+3. Edit `.env` and update the `VITE_API_BASE_URL` with your API URL:
+```
+VITE_API_BASE_URL=https://your-api-domain.com
+```
+
+> **Note**: The current repository includes a pre-configured `.env` file. If you want to use your own backend, follow the steps above.
 
 ### Step 4: Start the Development Server
 

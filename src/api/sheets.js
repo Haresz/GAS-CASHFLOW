@@ -1,4 +1,4 @@
-const BASE_URL = 'https://begcashflow-5zh0380q.b4a.run'
+const BASE_URL = import.meta.env.VITE_API_BASE_URL
 
 async function request(url, options = {}) {
   const response = await fetch(url, {
